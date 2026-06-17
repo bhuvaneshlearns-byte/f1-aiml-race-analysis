@@ -7,6 +7,7 @@ Bahrain GP 2024 Analysis
 # ============= PHASE 1: DATA COLLECTION & SETUP =============
 
 import fastf1
+import fastf1.plotting
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -36,13 +37,18 @@ print("\n📊 PHASE 1: Loading F1 Data...")
 print("-" * 40)
 
 # Load the 2024 Bahrain GP race session
-session = fastf1.get_session(2024, 'Bahrain', 'R')
-session.load()
-laps = session.laps
+try:
+    session = fastf1.get_session(2024, 'Bahrain', 'R')
+    session.load()
+    laps = session.laps
+    print(f"✅ Data loaded successfully!")
+    print(f"   Shape: {laps.shape}")
+    print(f"   Columns: {len(laps.columns)} columns available")
+except Exception as e:
+    print(f"❌ Error loading data: {e}")
+    print("   Please check your internet connection and try again.")
+    exit(1)
 
-print(f"✅ Data loaded successfully!")
-print(f"   Shape: {laps.shape}")
-print(f"   Columns: {len(laps.columns)} columns available")
 print(f"\nFirst 5 rows preview:")
 print(laps.head())
 
@@ -69,7 +75,8 @@ print(f"Before cleaning: {original_shape[0]} rows")
 time_columns = ['LapTime', 'Sector1Time', 'Sector2Time', 'Sector3Time']
 for col in time_columns:
     if col in laps_clean.columns:
-        laps_clean[col] = laps_clean[col].dt.total_seconds()
+        if pd.api.types.is_timedelta64_dtype(laps_clean[col]):
+            laps_clean[col] = laps_clean[col].dt.total_seconds()
 
 # Remove null lap times and laps > 120 seconds
 laps_clean = laps_clean.dropna(subset=['LapTime'])
@@ -77,7 +84,8 @@ laps_clean = laps_clean[laps_clean['LapTime'] <= 120]
 
 # Remove null sector times
 sector_cols = ['Sector1Time', 'Sector2Time', 'Sector3Time']
-laps_clean = laps_clean.dropna(subset=sector_cols)
+sector_cols_available = [col for col in sector_cols if col in laps_clean.columns]
+laps_clean = laps_clean.dropna(subset=sector_cols_available)
 
 # Reset index
 laps_clean = laps_clean.reset_index(drop=True)
@@ -110,19 +118,28 @@ plt.close()
 print("✅ Saved: plots/lap_distribution.png")
 
 # 3.2 Boxplot by Tyre Compound
-compound_colors = {'SOFT': 'red', 'MEDIUM': 'gold', 'HARD': 'grey'}
 fig, ax = plt.subplots(figsize=(10, 6))
-compound_order = ['SOFT', 'MEDIUM', 'HARD']
-available_compounds = [c for c in compound_order if c in laps_clean['Compound'].unique()]
-sns.boxplot(data=laps_clean[laps_clean['Compound'].isin(available_compounds)], 
-            x='Compound', y='LapTime', palette=compound_colors, ax=ax)
-ax.set_xlabel('Tyre Compound', fontsize=12)
-ax.set_ylabel('Lap Time (seconds)', fontsize=12)
-ax.set_title('Lap Time Distribution by Tyre Compound', fontsize=14)
-plt.tight_layout()
-plt.savefig('plots/compound_boxplot.png', dpi=150)
-plt.close()
-print("✅ Saved: plots/compound_boxplot.png")
+
+if 'Compound' in laps_clean.columns and len(laps_clean['Compound'].dropna()) > 0:
+    compound_order = ['SOFT', 'MEDIUM', 'HARD']
+    available_compounds = [c for c in compound_order if c in laps_clean['Compound'].unique()]
+    
+    if available_compounds:
+        compound_colors = {'SOFT': 'red', 'MEDIUM': 'gold', 'HARD': 'grey'}
+        palette = {c: compound_colors.get(c, 'blue') for c in available_compounds}
+        sns.boxplot(data=laps_clean[laps_clean['Compound'].isin(available_compounds)], 
+                    x='Compound', y='LapTime', palette=palette, ax=ax)
+        ax.set_xlabel('Tyre Compound', fontsize=12)
+        ax.set_ylabel('Lap Time (seconds)', fontsize=12)
+        ax.set_title('Lap Time Distribution by Tyre Compound', fontsize=14)
+        plt.tight_layout()
+        plt.savefig('plots/compound_boxplot.png', dpi=150)
+        plt.close()
+        print("✅ Saved: plots/compound_boxplot.png")
+    else:
+        print("⚠️ No valid compounds found, skipping compound_boxplot")
+else:
+    print("⚠️ Compound column not available, skipping compound_boxplot")
 
 # 3.3 Top 5 fastest drivers by average lap time
 driver_avg = laps_clean.groupby('Driver')['LapTime'].mean().sort_values()
@@ -130,73 +147,87 @@ print("\n🏆 Top 5 Fastest Drivers (Average Lap Time):")
 print(driver_avg.head(5).to_string())
 
 # 3.4 Sector Analysis
-sector_avg = laps_clean.groupby('Driver')[['Sector1Time', 'Sector2Time', 'Sector3Time']].mean()
-sector_avg['Total'] = sector_avg.sum(axis=1)
-sector_avg_sorted = sector_avg.sort_values('Total').head(10)
+sector_cols_existing = [col for col in ['Sector1Time', 'Sector2Time', 'Sector3Time'] if col in laps_clean.columns]
+if len(sector_cols_existing) == 3:
+    sector_avg = laps_clean.groupby('Driver')[sector_cols_existing].mean()
+    sector_avg['Total'] = sector_avg.sum(axis=1)
+    sector_avg_sorted = sector_avg.sort_values('Total').head(10)
 
-fig, ax = plt.subplots(figsize=(14, 8))
-x = range(len(sector_avg_sorted))
-width = 0.25
+    fig, ax = plt.subplots(figsize=(14, 8))
+    x = range(len(sector_avg_sorted))
+    width = 0.25
 
-ax.bar([i - width for i in x], sector_avg_sorted['Sector1Time'], width, label='Sector 1', color='skyblue')
-ax.bar(x, sector_avg_sorted['Sector2Time'], width, label='Sector 2', color='lightcoral')
-ax.bar([i + width for i in x], sector_avg_sorted['Sector3Time'], width, label='Sector 3', color='lightgreen')
+    ax.bar([i - width for i in x], sector_avg_sorted['Sector1Time'], width, label='Sector 1', color='skyblue')
+    ax.bar(x, sector_avg_sorted['Sector2Time'], width, label='Sector 2', color='lightcoral')
+    ax.bar([i + width for i in x], sector_avg_sorted['Sector3Time'], width, label='Sector 3', color='lightgreen')
 
-ax.set_xlabel('Driver', fontsize=12)
-ax.set_ylabel('Sector Time (seconds)', fontsize=12)
-ax.set_title('Average Sector Times by Driver (Top 10)', fontsize=14)
-ax.set_xticks(x)
-ax.set_xticklabels(sector_avg_sorted.index, rotation=45, ha='right')
-ax.legend()
-plt.tight_layout()
-plt.savefig('plots/sector_comparison.png', dpi=150)
-plt.close()
-print("✅ Saved: plots/sector_comparison.png")
-
-# 3.5 Speed Correlation Analysis
-if 'SpeedST' in laps_clean.columns and len(laps_clean['SpeedST'].dropna()) > 0:
-    speed_data = laps_clean[['SpeedST', 'LapTime', 'Compound']].dropna()
-    correlation = speed_data['SpeedST'].corr(speed_data['LapTime'])
-    print(f"\n📊 Correlation between SpeedST and LapTime: {correlation:.4f}")
-    print(f"   Interpretation: {'Negative' if correlation < 0 else 'Positive'} correlation - "
-          f"{'Higher speed = faster lap' if correlation < 0 else 'Unusual pattern'}")
-
-    fig, ax = plt.subplots(figsize=(12, 7))
-    for compound in speed_data['Compound'].unique():
-        subset = speed_data[speed_data['Compound'] == compound]
-        color = compound_colors.get(compound, 'blue')
-        ax.scatter(subset['SpeedST'], subset['LapTime'], label=compound, alpha=0.6, color=color)
-    
-    # Add regression line
-    z = np.polyfit(speed_data['SpeedST'], speed_data['LapTime'], 1)
-    p = np.poly1d(z)
-    ax.plot(sorted(speed_data['SpeedST']), p(sorted(speed_data['SpeedST'])), 'k--', alpha=0.8, label='Trend line')
-    
-    ax.set_xlabel('Speed Trap (km/h)', fontsize=12)
-    ax.set_ylabel('Lap Time (seconds)', fontsize=12)
-    ax.set_title(f'Speed vs Lap Time Correlation (r = {correlation:.3f})', fontsize=14)
+    ax.set_xlabel('Driver', fontsize=12)
+    ax.set_ylabel('Sector Time (seconds)', fontsize=12)
+    ax.set_title('Average Sector Times by Driver (Top 10)', fontsize=14)
+    ax.set_xticks(x)
+    ax.set_xticklabels(sector_avg_sorted.index, rotation=45, ha='right')
     ax.legend()
     plt.tight_layout()
-    plt.savefig('plots/speed_correlation.png', dpi=150)
+    plt.savefig('plots/sector_comparison.png', dpi=150)
     plt.close()
-    print("✅ Saved: plots/speed_correlation.png")
+    print("✅ Saved: plots/sector_comparison.png")
+else:
+    print("⚠️ Sector columns missing, skipping sector_comparison")
+
+# 3.5 Speed Correlation Analysis
+speed_cols = [col for col in ['SpeedST', 'SpeedI1', 'SpeedI2', 'SpeedFL'] if col in laps_clean.columns]
+if speed_cols:
+    speed_col = speed_cols[0]
+    speed_data = laps_clean[[speed_col, 'LapTime', 'Compound']].dropna() if 'Compound' in laps_clean.columns else laps_clean[[speed_col, 'LapTime']].dropna()
+    
+    if len(speed_data) > 0:
+        correlation = speed_data[speed_col].corr(speed_data['LapTime'])
+        print(f"\n📊 Correlation between {speed_col} and LapTime: {correlation:.4f}")
+        print(f"   Interpretation: {'Negative' if correlation < 0 else 'Positive'} correlation")
+
+        fig, ax = plt.subplots(figsize=(12, 7))
+        
+        if 'Compound' in speed_data.columns:
+            compound_colors = {'SOFT': 'red', 'MEDIUM': 'gold', 'HARD': 'grey'}
+            for compound in speed_data['Compound'].unique():
+                subset = speed_data[speed_data['Compound'] == compound]
+                color = compound_colors.get(compound, 'blue')
+                ax.scatter(subset[speed_col], subset['LapTime'], label=compound, alpha=0.6, color=color)
+        else:
+            ax.scatter(speed_data[speed_col], speed_data['LapTime'], alpha=0.6, color='steelblue')
+        
+        if len(speed_data) > 1:
+            z = np.polyfit(speed_data[speed_col], speed_data['LapTime'], 1)
+            p = np.poly1d(z)
+            ax.plot(sorted(speed_data[speed_col]), p(sorted(speed_data[speed_col])), 'k--', alpha=0.8, label='Trend line')
+        
+        ax.set_xlabel(f'{speed_col} (km/h)', fontsize=12)
+        ax.set_ylabel('Lap Time (seconds)', fontsize=12)
+        ax.set_title(f'Speed vs Lap Time Correlation (r = {correlation:.3f})', fontsize=14)
+        ax.legend()
+        plt.tight_layout()
+        plt.savefig('plots/speed_correlation.png', dpi=150)
+        plt.close()
+        print("✅ Saved: plots/speed_correlation.png")
 
 # ============= PHASE 4: FEATURE ENGINEERING =============
 
 print("\n🔧 PHASE 4: Feature Engineering...")
 print("-" * 40)
 
-# Create SectorBalance
-laps_clean['SectorBalance'] = laps_clean['Sector1Time'] - laps_clean['Sector3Time']
+# Create SectorBalance if sector columns exist
+if all(col in laps_clean.columns for col in ['Sector1Time', 'Sector3Time']):
+    laps_clean['SectorBalance'] = laps_clean['Sector1Time'] - laps_clean['Sector3Time']
 
 # Bin TyreLife
-laps_clean['TyreAge_Bucket'] = pd.cut(laps_clean['TyreLife'], 
-                                        bins=[0, 10, 25, 100], 
-                                        labels=['Fresh', 'Used', 'Old'])
+if 'TyreLife' in laps_clean.columns:
+    laps_clean['TyreAge_Bucket'] = pd.cut(laps_clean['TyreLife'], 
+                                            bins=[0, 10, 25, 100], 
+                                            labels=['Fresh', 'Used', 'Old'])
 
 # Encode categorical variables
-compound_dummies = pd.get_dummies(laps_clean['Compound'], prefix='Compound')
-tyre_age_dummies = pd.get_dummies(laps_clean['TyreAge_Bucket'], prefix='TyreAge')
+compound_dummies = pd.get_dummies(laps_clean['Compound'], prefix='Compound') if 'Compound' in laps_clean.columns else pd.DataFrame()
+tyre_age_dummies = pd.get_dummies(laps_clean['TyreAge_Bucket'], prefix='TyreAge') if 'TyreAge_Bucket' in laps_clean.columns else pd.DataFrame()
 
 # Encode Driver as numeric
 le = LabelEncoder()
@@ -206,13 +237,17 @@ driver_encoded = le.fit_transform(laps_clean['Driver'])
 feature_cols = ['LapNumber', 'TyreLife', 'SectorBalance', 'SpeedI1', 'SpeedI2', 'SpeedFL', 'SpeedST']
 available_features = [col for col in feature_cols if col in laps_clean.columns]
 
-X = pd.DataFrame({
-    'Driver_Encoded': driver_encoded,
-    **{col: laps_clean[col] for col in available_features},
-    **compound_dummies,
-    **tyre_age_dummies
-})
+X_parts = {'Driver_Encoded': driver_encoded}
+for col in available_features:
+    X_parts[col] = laps_clean[col]
 
+# Add dummies
+for col in compound_dummies.columns:
+    X_parts[col] = compound_dummies[col]
+for col in tyre_age_dummies.columns:
+    X_parts[col] = tyre_age_dummies[col]
+
+X = pd.DataFrame(X_parts)
 y = laps_clean['LapTime']
 
 # Remove any rows with NaN
@@ -303,7 +338,7 @@ for driver in laps_clean['Driver'].unique():
         
         # Flag anomalies
         driver_anomalies = driver_laps[driver_laps > median + 2 * std]
-        anomalies.extend([(driver, lap_idx, lap_time) for lap_idx, lap_time in driver_anomalies.items()])
+        anomalies.extend([(driver, idx, lap_time) for idx, lap_time in driver_anomalies.items()])
 
 # Add IsAnomaly column
 laps_clean['IsAnomaly'] = False
@@ -319,37 +354,44 @@ for driver in top_drivers:
         print(f"   {driver}: {anomaly_count} anomaly laps (Median: {driver_stats[driver]['median']:.3f}s, Std: {driver_stats[driver]['std']:.3f}s)")
 
 # Plot anomalies for top 3 drivers
-fig, axes = plt.subplots(3, 1, figsize=(14, 12))
+if len(top_drivers) >= 1:
+    n_plots = min(3, len(top_drivers))
+    fig, axes = plt.subplots(n_plots, 1, figsize=(14, 4 * n_plots))
 
-for idx, driver in enumerate(top_drivers):
-    driver_data = laps_clean[laps_clean['Driver'] == driver]
-    ax = axes[idx]
+    if n_plots == 1:
+        axes = [axes]
     
-    normal = driver_data[~driver_data['IsAnomaly']]
-    anomaly = driver_data[driver_data['IsAnomaly']]
-    
-    ax.plot(normal['LapNumber'], normal['LapTime'], 'o-', color='steelblue', markersize=6, label='Normal Laps')
-    ax.scatter(anomaly['LapNumber'], anomaly['LapTime'], color='red', s=150, marker='^', 
-               edgecolors='black', linewidth=1.5, label='Anomaly Laps', zorder=5)
-    
-    # Add median line
-    if driver in driver_stats:
-        ax.axhline(driver_stats[driver]['median'], color='gold', linestyle='--', 
-                  label=f"Median: {driver_stats[driver]['median']:.3f}s")
-        ax.axhline(driver_stats[driver]['median'] + 2*driver_stats[driver]['std'], 
-                  color='orange', linestyle=':', label='+2σ Threshold')
-    
-    ax.set_xlabel('Lap Number', fontsize=10)
-    ax.set_ylabel('Lap Time (seconds)', fontsize=10)
-    ax.set_title(f'{driver} - Lap Time Progression', fontsize=12)
-    ax.legend(loc='upper right', fontsize=9)
-    ax.grid(True, alpha=0.3)
+    for idx, driver in enumerate(top_drivers[:3]):
+        driver_data = laps_clean[laps_clean['Driver'] == driver]
+        ax = axes[idx]
+        
+        normal = driver_data[~driver_data['IsAnomaly']]
+        anomaly = driver_data[driver_data['IsAnomaly']]
+        
+        if len(normal) > 0:
+            ax.plot(normal['LapNumber'], normal['LapTime'], 'o-', color='steelblue', markersize=6, label='Normal Laps')
+        if len(anomaly) > 0:
+            ax.scatter(anomaly['LapNumber'], anomaly['LapTime'], color='red', s=150, marker='^', 
+                      edgecolors='black', linewidth=1.5, label='Anomaly Laps', zorder=5)
+        
+        # Add median line
+        if driver in driver_stats:
+            ax.axhline(driver_stats[driver]['median'], color='gold', linestyle='--', 
+                      label=f"Median: {driver_stats[driver]['median']:.3f}s")
+            ax.axhline(driver_stats[driver]['median'] + 2*driver_stats[driver]['std'], 
+                      color='orange', linestyle=':', label='+2σ Threshold')
+        
+        ax.set_xlabel('Lap Number', fontsize=10)
+        ax.set_ylabel('Lap Time (seconds)', fontsize=10)
+        ax.set_title(f'{driver} - Lap Time Progression', fontsize=12)
+        ax.legend(loc='upper right', fontsize=9)
+        ax.grid(True, alpha=0.3)
 
-plt.suptitle('Anomaly Detection - Laps Exceeding 2 Standard Deviations from Driver Median', fontsize=14, y=1.02)
-plt.tight_layout()
-plt.savefig('plots/anomaly_detection.png', dpi=150)
-plt.close()
-print("✅ Saved: plots/anomaly_detection.png")
+    plt.suptitle('Anomaly Detection - Laps Exceeding 2 Standard Deviations from Driver Median', fontsize=14, y=1.02)
+    plt.tight_layout()
+    plt.savefig('plots/anomaly_detection.png', dpi=150)
+    plt.close()
+    print("✅ Saved: plots/anomaly_detection.png")
 
 # ============= FINAL SUMMARY =============
 

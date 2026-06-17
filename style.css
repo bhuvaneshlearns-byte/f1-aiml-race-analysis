@@ -1,0 +1,658 @@
+/* ============================================
+   F1 GRAND PRIX SIMULATOR - STYLES
+   ============================================ */
+
+/* ===== RESET & BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0a0a0a;
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* ===== SIMULATOR CONTAINER ===== */
+.simulator {
+    max-width: 1400px;
+    width: 100%;
+    background: #0d0d0d;
+    border-radius: 20px;
+    padding: 30px;
+    border: 1px solid #1a1a1a;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+/* ===== HEADER ===== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #1a1a1a;
+}
+
+.header-left h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #e10600, #ff6b35);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+}
+
+.header-left h2 {
+    font-size: 1rem;
+    color: #888;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    -webkit-text-fill-color: #888;
+}
+
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+/* ===== LAP DISPLAY ===== */
+.lap-display {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+    background: #1a1a1a;
+    padding: 5px 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+/* ===== STATUS ===== */
+.status-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-label {
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.status-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #00c853;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    animation: pulse 1s infinite;
+}
+
+.status-text.ready {
+    color: #ffd700;
+    animation: none;
+}
+
+.status-text.finished {
+    color: #ff6b35;
+    animation: none;
+}
+
+/* ===== BUTTONS ===== */
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.btn-start {
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: #000;
+    border: none;
+    padding: 8px 25px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-start:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(0, 200, 83, 0.4);
+}
+
+.btn-start:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-reset {
+    background: linear-gradient(135deg, #e10600, #ff1744);
+    color: #fff;
+    border: none;
+    padding: 8px 25px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-reset:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(225, 6, 0, 0.4);
+}
+
+/* ===== MAIN GRID ===== */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 25px;
+}
+
+/* ===== TRACK CONTAINER ===== */
+.track-container {
+    background: #0a0a0a;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #1a1a1a;
+}
+
+.track-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+.track-title span {
+    color: #ffd700;
+}
+
+.track-svg-wrapper {
+    width: 100%;
+    background: #050505;
+    border-radius: 8px;
+    position: relative;
+}
+
+.track-svg-wrapper svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.track-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    color: #555;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 5px;
+}
+
+.track-footer .highlight {
+    color: #ffd700;
+}
+
+/* ===== STANDINGS ===== */
+.standings-container {
+    background: #0a0a0a;
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid #1a1a1a;
+}
+
+.standings-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+/* ===== STANDINGS TABLE ===== */
+.standings-scroll {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.standings-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.standings-scroll::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.standings-scroll::-webkit-scrollbar-thumb {
+    background: #e10600;
+    border-radius: 2px;
+}
+
+.standings-table {
+    width: 100%;
+    font-size: 0.8rem;
+    border-collapse: collapse;
+}
+
+.standings-table thead th {
+    text-align: left;
+    color: #555;
+    font-weight: 400;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 8px;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+.standings-table tbody td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #111;
+}
+
+/* ===== STANDINGS POSITIONS ===== */
+.standings-table .pos {
+    color: #666;
+    width: 30px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.standings-table .pos-1 {
+    color: #ffd700;
+}
+
+.standings-table .pos-2 {
+    color: #c0c0c0;
+}
+
+.standings-table .pos-3 {
+    color: #cd7f32;
+}
+
+/* ===== DRIVER CELL ===== */
+.standings-table .driver-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.standings-table .driver-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.standings-table .driver-name {
+    font-weight: 600;
+}
+
+/* ===== STATUS BADGES ===== */
+.standings-table .status-badge {
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 2px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    text-align: center;
+    min-width: 65px;
+    letter-spacing: 0.5px;
+}
+
+.status-running {
+    background: #00c85322;
+    color: #00c853;
+    border: 1px solid #00c85344;
+}
+
+.status-retired {
+    background: #ff174422;
+    color: #ff1744;
+    border: 1px solid #ff174444;
+}
+
+.status-pit {
+    background: #ffd70022;
+    color: #ffd700;
+    border: 1px solid #ffd70044;
+}
+
+/* ===== GAP & LAP ===== */
+.standings-table .gap {
+    color: #ffd700;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.standings-table .lap {
+    font-family: 'Courier New', monospace;
+    color: #888;
+    font-size: 0.7rem;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #1a1a1a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #555;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+}
+
+.footer .temp {
+    color: #ff6b35;
+    font-weight: 700;
+}
+
+.footer .date {
+    color: #666;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.4;
+    }
+}
+
+@keyframes flashRed {
+    0%,
+    100% {
+        background: transparent;
+    }
+    50% {
+        background: #ff174422;
+    }
+}
+
+@keyframes leaderPulse {
+    0% {
+        r: 14;
+        opacity: 0.3;
+    }
+    100% {
+        r: 20;
+        opacity: 0.6;
+    }
+}
+
+/* ===== ANIMATION CLASSES ===== */
+.retired-flash {
+    animation: flashRed 0.5s ease 3;
+}
+
+.leader-pulse {
+    animation: leaderPulse 1s ease-in-out infinite alternate;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* ===== TABLETS ===== */
+@media (max-width: 1024px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .header-right {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .controls {
+        width: 100%;
+    }
+
+    .controls button {
+        flex: 1;
+    }
+
+    .lap-display {
+        font-size: 1.5rem;
+    }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 600px) {
+    .simulator {
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-left h2 {
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+    }
+
+    .lap-display {
+        font-size: 1.2rem;
+        padding: 4px 12px;
+    }
+
+    .status-text {
+        font-size: 1rem;
+    }
+
+    .status-label {
+        font-size: 0.7rem;
+    }
+
+    .btn-start,
+    .btn-reset {
+        padding: 6px 16px;
+        font-size: 0.7rem;
+    }
+
+    .standings-table {
+        font-size: 0.7rem;
+    }
+
+    .standings-table td,
+    .standings-table th {
+        padding: 4px 5px;
+    }
+
+    .standings-table .status-badge {
+        font-size: 0.5rem !important;
+        min-width: 50px !important;
+        padding: 1px 8px !important;
+    }
+
+    .standings-table .driver-color {
+        width: 8px;
+        height: 8px;
+    }
+
+    .standings-scroll {
+        max-height: 280px;
+    }
+
+    .track-container {
+        padding: 12px;
+    }
+
+    .track-title {
+        font-size: 0.7rem;
+    }
+
+    .track-footer {
+        font-size: 0.55rem;
+    }
+
+    .standings-container {
+        padding: 12px;
+    }
+
+    .footer {
+        font-size: 0.6rem;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
+}
+
+/* ===== SMALL MOBILE ===== */
+@media (max-width: 400px) {
+    body {
+        padding: 10px;
+    }
+
+    .simulator {
+        padding: 10px;
+    }
+
+    .header-left h1 {
+        font-size: 1.2rem;
+    }
+
+    .lap-display {
+        font-size: 1rem;
+        padding: 3px 10px;
+    }
+
+    .status-container {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .controls {
+        flex-wrap: wrap;
+    }
+
+    .controls button {
+        flex: 1 1 100%;
+        padding: 6px 12px;
+        font-size: 0.65rem;
+    }
+
+    .standings-table {
+        font-size: 0.6rem;
+    }
+
+    .standings-table td,
+    .standings-table th {
+        padding: 3px 4px;
+    }
+
+    .standings-table .status-badge {
+        font-size: 0.45rem !important;
+        min-width: 40px !important;
+        padding: 1px 5px !important;
+    }
+
+    .track-footer {
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: center;
+    }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+@media print {
+    body {
+        background: #fff;
+        padding: 20px;
+    }
+
+    .simulator {
+        background: #fff;
+        border: 1px solid #ddd;
+        box-shadow: none;
+    }
+
+    .header-left h1 {
+        -webkit-text-fill-color: #e10600;
+        color: #e10600;
+    }
+
+    .header-left h2 {
+        -webkit-text-fill-color: #666;
+        color: #666;
+    }
+
+    .btn-start,
+    .btn-reset {
+        display: none;
+    }
+
+    .track-container,
+    .standings-container {
+        border: 1px solid #ddd;
+        background: #f9f9f9;
+    }
+
+    .standings-table tbody td {
+        border-bottom: 1px solid #eee;
+    }
+
+    .status-text {
+        color: #333 !important;
+        animation: none !important;
+    }
+
+    .status-text.ready {
+        color: #333 !important;
+    }
+
+    .status-text.finished {
+        color: #333 !important;
+    }
+}
